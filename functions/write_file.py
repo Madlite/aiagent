@@ -7,7 +7,7 @@ def write_file(working_directory, file_path, content):
             
         valid_target_dir = os.path.commonpath([abs_working_dir, abs_file_path]) == abs_working_dir
         if not valid_target_dir:
-            f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
         if os.path.isdir(abs_file_path):
             return f'Error: Cannot write to "{file_path}" as it is a directory'
 
