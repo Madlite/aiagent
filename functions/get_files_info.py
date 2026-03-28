@@ -2,18 +2,18 @@ import os
 
 def get_files_info(working_directory, directory="."):
     try:
-        abs_path = os.path.abspath(working_directory)
-        target_dir = os.path.normpath(os.path.join(abs_path, directory))
+        abs_working_dir = os.path.abspath(working_directory)
+        abs_file_path = os.path.normpath(os.path.join(abs_working_dir, directory))
             
-        valid_target_dir = os.path.commonpath([abs_path, target_dir]) == abs_path
+        valid_target_dir = os.path.commonpath([abs_working_dir, abs_file_path]) == abs_working_dir
         if not valid_target_dir:
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
-        if not os.path.isdir(target_dir):
+        if not os.path.isdir(abs_working_dir):
             return f'Error: "{directory}" is not a directory' 
           
         files_info = []
-        for filename in os.listdir(target_dir):
-            filepath = os.path.join(target_dir, filename)
+        for filename in os.listdir(abs_working_dir):
+            filepath = os.path.join(abs_working_dir, filename)
             is_dir = os.path.isdir(filepath)
             file_size = os.path.getsize(filepath)
             files_info.append(
