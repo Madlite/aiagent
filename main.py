@@ -4,6 +4,7 @@ from prompts import system_prompt
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from functions.call_functions import available_functions
 
 
 def main():
@@ -24,7 +25,10 @@ def main():
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=system_prompt),
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt, 
+            tools=[available_functions]
+        ),
     )
 
     if args.verbose:
@@ -32,7 +36,11 @@ def main():
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
     print("Response:")
-    print(response.text)
+    if response.function_calls != None:
+        for function in response.function_calls:
+            print(f"Calling function: {function.name}({function.args})")
+    else:
+        print(response.text)
 
 if __name__ == "__main__":
     main()
