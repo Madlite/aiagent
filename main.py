@@ -4,7 +4,7 @@ from prompts import system_prompt
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from functions.call_functions import available_functions
+from functions.call_functions import available_functions, call_function
 
 
 def main():
@@ -36,9 +36,21 @@ def main():
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
     print("Response:")
+
+    function_results = []
     if response.function_calls != None:
         for function in response.function_calls:
-            print(f"Calling function: {function.name}({function.args})")
+            function_call_result = call_function(function, args.verbose)
+            if function_call_result.parts is None:
+                raise Exception("Error with function call parts")
+            if function_call_result.parts[0].function_response is None:
+                raise Exception("Error with function call reponse")
+            if function_call_result.parts[0].function_response.response is None:
+                raise Exception("Error with function call reponse's response")
+            function_results.append(function_call_result.parts[0])
+            
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")            
     else:
         print(response.text)
 
