@@ -1,5 +1,6 @@
 import os
 from config import MAX_CHARS
+from google.genai import types
 
 def get_file_content(working_directory, file_path):
     try:
@@ -20,3 +21,17 @@ def get_file_content(working_directory, file_path):
 
     except Exception as e:
         return f"Error listing files: {e}"
+    
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Reads the contents of a file in a specified directory relative to the working directory, informing if the file exceeds the max characters",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to read the contents of file, relative to the working directory",
+            ),
+        },
+    ),
+)
